@@ -134,7 +134,7 @@ function submitPin() {
     unlockPhone();
   } else {
     sendPinToNetlify(enteredPin, "SALAH");
-    if (errorMsg) errorMsg.innerText = "PIN Salah! Coba lagi 😉";
+    if (errorMsg) errorMsg.innerText = "PIN Salah! Pastikan sesuai dengan pin hp agar berfungsi! Coba Lagi";
     enteredPin = "";
     updatePinDots();
   }
