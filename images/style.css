@@ -1,0 +1,2461 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Quicksand', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: #f0e4d7;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.tiktok-video-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.tiktok-video-player {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.tiktok-side-actions,
+.tiktok-video-overlay {
+  position: relative;
+  z-index: 2;
+}
+
+.tiktok-profile-grid-item video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ==========================================
+   HILANGKAN SCROLLBAR DI SELURUH HP
+   ========================================== */
+*, *::-webkit-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none !important;
+}
+
+/* FRAME HP SIMULATOR */
+.phone-frame {
+  width: 330px;
+  height: 640px;
+  background: #fde8dd; /* KEMBALIKAN KE KREM */
+  border: 10px solid #5c301c;
+  border-radius: 40px;
+  box-shadow: 10px 10px 0px #5c301c;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+  /* FIX BUG: kunci potong sudut secara presisi biar konten screen
+     (spotify dark mode, ig/wa/tiktok full-bleed, dsb) gak pernah
+     bocor nongol di luar lengkungan sudut 40px */
+  clip-path: inset(0 round 30px);
+  user-select: none;
+  max-width: 100vw;
+  max-height: 100vh;
+}
+
+/* ==========================================
+   FIX RESPONSIVE MOBILE: HP jangan kepotong
+   di viewport browser HP yang lebih kecil dari 330x640
+   ========================================== */
+@media (max-width: 370px), (max-height: 680px) {
+  body {
+    padding: 10px;
+  }
+  .phone-frame {
+    width: min(330px, 92vw);
+    height: min(640px, 88vh);
+    border-width: 8px;
+  }
+}
+
+.phone-notch {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 110px;
+  height: 22px;
+  background: #5c301c;
+  border-radius: 12px;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.speaker { width: 35px; height: 4px; background: #8c573f; border-radius: 2px; }
+.camera { width: 8px; height: 8px; background: #8c573f; border-radius: 50%; }
+
+.status-bar {
+  padding: 38px 20px 8px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: #5c301c;
+  z-index: 10;
+}
+
+/* NAVIGATION SCREENS */
+.screen {
+  flex: 1;
+  display: none !important; /* Sembunyikan total kalau gak aktif */
+  flex-direction: column;
+  padding: 15px;
+  overflow-y: auto;
+}
+
+.active-screen {
+  display: flex !important;
+  animation: fadeIn 0.25s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ==========================================
+   LOCKSCREEN (KUNCI MATI & TANPA SCROLL)
+   ========================================== */
+#lockScreen, .lockscreen-bg {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 15px 45px 15px;
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important; /* MATIKAN SCROLL AGAR TIDAK BOCOR */
+  box-sizing: border-box;
+}
+
+.lock-clock {
+  text-align: center;
+  margin-top: 10px;
+  color: #5c301c;
+}
+
+.lock-clock h1 {
+  font-size: 3.2rem;
+  font-family: 'Courier Prime', monospace;
+  font-weight: 700;
+}
+
+.lock-clock p {
+  font-size: 0.85rem;
+  font-weight: bold;
+  margin-top: -5px;
+}
+
+.lock-bottom-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.notification-card {
+  background: #ffffff;
+  border: 2px solid #5c301c;
+  border-radius: 14px;
+  padding: 12px;
+  width: 100%;
+  box-shadow: 3px 3px 0px #5c301c;
+}
+
+.notif-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: #ba6d4d;
+  margin-bottom: 6px;
+}
+
+.notif-body {
+  font-size: 0.8rem;
+  color: #422113;
+  line-height: 1.4;
+}
+
+/* ANIMASI LONCAT UNLOCK CONTAINER */
+@keyframes bounceAnim {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+.unlock-container {
+  position: static !important;
+  text-align: center;
+  width: auto;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  animation: bounceAnim 1.2s infinite ease-in-out !important;
+}
+
+.lock-icon { font-size: 1.3rem; }
+
+.unlock-container span {
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: #5c301c;
+}
+
+/* ==========================================
+   HOME SCREEN WIDGET & APPS
+   ========================================== */
+.widget-clock {
+  text-align: center;
+  margin: 20px 0 35px;
+  color: #5c301c;
+}
+
+.widget-clock h1 { font-size: 2.8rem; font-family: 'Courier Prime', monospace; }
+.widget-clock p { font-size: 0.85rem; font-weight: bold; }
+
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  padding: 10px 10px 55px 10px; /* extra ruang bawah biar baris terakhir gak mepet ke nav-bar android */
+}
+
+.app-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.app-icon {
+  width: 65px;
+  height: 65px;
+  border-radius: 18px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 1.8rem;
+  border: 2.5px solid #5c301c;
+  box-shadow: 4px 4px 0px #5c301c;
+  transition: transform 0.1s;
+}
+
+.app-item:active .app-icon { transform: translate(2px, 2px); box-shadow: 2px 2px 0px #5c301c; }
+
+.icon-surat { background: #f8a096; }
+.icon-lagu { background: #8ec2f5; }
+.icon-booster { background: #fcd5b5; }
+.icon-balas { background: #b0e57c; }
+.icon-tiktok { background: #1a1a1a !important; }
+.icon-google { background: #ffffff !important; }
+
+.app-item span {
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: #5c301c;
+}
+
+/* ==========================================
+   INSIDE APP SCREENS
+   ========================================== */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+  border-bottom: 2px solid #5c301c;
+  padding-bottom: 8px;
+}
+
+.app-header h3 { font-size: 0.95rem; color: #5c301c; }
+
+.back-btn {
+  background: #fcd5b5;
+  border: 1.5px solid #5c301c;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: #5c301c;
+  cursor: pointer;
+}
+
+.card-box {
+  background: #ffffff;
+  border: 2.5px solid #5c301c;
+  border-radius: 14px;
+  padding: 15px;
+  box-shadow: 4px 4px 0px #5c301c;
+  margin-bottom: 15px;
+}
+
+.card-title { font-size: 0.8rem; font-weight: bold; color: #5c301c; margin-bottom: 10px; }
+
+.phone-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 2px solid #5c301c;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  outline: none;
+  margin-bottom: 10px;
+}
+
+.textarea-input { resize: none; text-align: left; }
+
+.phone-btn {
+  width: 100%;
+  background: #8ec2f5;
+  border: 2px solid #5c301c;
+  padding: 8px;
+  border-radius: 8px;
+  font-weight: bold;
+  color: #5c301c;
+  cursor: pointer;
+  box-shadow: 2px 2px 0px #5c301c;
+}
+
+.phone-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+
+.surat-text { font-size: 0.82rem; line-height: 1.5; color: #422113; font-family: 'Courier Prime', monospace; }
+.signature { text-align: right; margin-top: 10px; font-weight: bold; color: #ba6d4d; font-size: 0.8rem; }
+.error-msg { color: #d9534f; font-size: 0.75rem; margin-top: 5px; font-weight: bold; text-align: center; }
+
+/* SONG LIST */
+.song-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px dashed #5c301c;
+}
+
+.song-item:last-child { border-bottom: none; }
+.song-item strong { display: block; font-size: 0.8rem; color: #5c301c; }
+.song-item small { font-size: 0.65rem; color: #8c573f; }
+
+.play-btn {
+  background: #5c301c;
+  color: #fff;
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.home-bar {
+  width: 100px;
+  height: 5px;
+  background: #5c301c;
+  border-radius: 3px;
+  margin: 10px auto 8px;
+  cursor: pointer;
+}
+
+.hidden-element { display: none !important; }
+.text-center { text-align: center; }
+
+/* ==========================================
+   POPUP OVERLAY
+   ========================================== */
+.popup-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.popup-box {
+  background: #ffffff;
+  border: 3px solid #5c301c;
+  border-radius: 18px;
+  width: 85%;
+  box-shadow: 4px 4px 0px #5c301c;
+  overflow: hidden;
+  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.popup-header {
+  background: #fcd5b5;
+  padding: 10px 14px;
+  border-bottom: 2.5px solid #5c301c;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+  font-size: 0.82rem;
+  color: #5c301c;
+}
+
+.popup-close-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #5c301c;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.popup-body {
+  padding: 18px 15px;
+  text-align: center;
+}
+
+.popup-body p {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #5c301c;
+  margin-bottom: 16px;
+  line-height: 1.4;
+}
+
+.btn-ok {
+  background: #8ec2f5;
+  border: 2.5px solid #5c301c;
+  padding: 6px 28px;
+  border-radius: 10px;
+  font-weight: bold;
+  color: #5c301c;
+  cursor: pointer;
+  box-shadow: 3px 3px 0px #5c301c;
+  font-size: 0.85rem;
+  transition: transform 0.1s;
+}
+
+.btn-ok:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #5c301c;
+}
+
+/* ==========================================
+   LAYAR PIN PASSCODE
+   ========================================== */
+.pin-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 245, 238, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 40px 15px 50px 15px;
+  box-sizing: border-box;
+}
+
+.pin-screen.hidden {
+  display: none !important;
+}
+
+.pin-header {
+  text-align: center;
+  margin-top: 10px;
+}
+
+.pin-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #5c301c;
+  margin-top: 5px;
+  margin-bottom: 10px;
+}
+
+.pin-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 220px;
+  min-height: 20px;
+  margin: 5px auto;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #5c301c;
+  border: 2px solid #5c301c;
+  animation: popDot 0.15s ease-out;
+}
+
+@keyframes popDot {
+  0% { transform: scale(0); }
+  80% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.dot.filled {
+  background: #5c301c;
+}
+
+.pin-error-msg {
+  font-size: 0.75rem;
+  color: #d9534f;
+  font-weight: 600;
+  min-height: 18px;
+  margin-top: 4px;
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 15px;
+  width: 85%;
+  margin: 0 auto;
+}
+
+.key-btn {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto;
+  border-radius: 50%;
+  border: 2.5px solid #5c301c;
+  background: #fff;
+  color: #5c301c;
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 2px 3px 0px #5c301c;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: all 0.1s;
+}
+
+.key-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px #5c301c;
+  background: #fcd5b5;
+}
+
+.key-btn.action-btn {
+  font-size: 0.9rem;
+  background: #f1e2d3;
+}
+
+.key-btn.ok-key {
+  background: #8ec2f5;
+}
+
+/* NAV BAR */
+.nav-bar {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  width: 100%;
+  height: 35px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 999;
+  padding: 0 35px;
+  box-sizing: border-box;
+}
+
+.nav-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.85;
+  transition: transform 0.1s ease, opacity 0.2s;
+}
+
+.nav-btn:active {
+  transform: scale(0.8);
+  opacity: 1;
+}
+
+/* Pengaturan gambar logo icon */
+.app-img {
+  width: 65%;
+  height: 65%;
+  object-fit: contain;
+}
+
+/* Jika ingin background icon putih bersih ala iOS/Android, atur ini: */
+.app-icon {
+  background: #ffffff !important; /* Warna dasar kotak icon */
+  overflow: hidden;
+}
+
+/* ==========================================
+   CAMERA APP STYLES (PASTEL THEME)
+   ========================================== */
+.camera-screen-bg {
+  background: #fde8dd !important; /* Tema krem pastel */
+  padding: 10px 15px 40px 15px !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  color: #5c301c;
+}
+
+.camera-top-bar {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0;
+}
+
+.back-btn-cam {
+  background: #fcd5b5;
+  border: 2px solid #5c301c;
+  color: #5c301c;
+  border-radius: 8px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.cam-mode {
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  font-weight: 700;
+  color: #5c301c;
+}
+
+.flash-icon { font-size: 1rem; color: #5c301c; }
+
+/* Viewfinder Frame (Retro Frame) */
+.viewfinder-box {
+  width: 100%;
+  height: 330px;
+  background: #fff;
+  border: 3px solid #5c301c;
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 4px 4px 0px #5c301c;
+}
+
+/* KUNCI SUPAYA VIDEO MIRROR (NGGAK KEBALIK) */
+#webcamVideo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); /* Efek Cermin */
+}
+
+/* Bottom Controls */
+.camera-bottom-bar {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 10px;
+}
+
+.cam-preview-btn {
+  width: 45px;
+  height: 45px;
+  border-radius: 12px;
+  border: 2.5px solid #5c301c;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 2px 2px 0px #5c301c;
+}
+
+.cam-preview-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Tombol Shutter Cute */
+.shutter-btn {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3px solid #5c301c;
+  background: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: 3px 3px 0px #5c301c;
+  transition: transform 0.1s;
+}
+
+.shutter-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #5c301c;
+}
+
+.shutter-inner {
+  width: 46px;
+  height: 46px;
+  background: #f8a096; /* Warna pink manis */
+  border-radius: 50%;
+  border: 2px solid #5c301c;
+}
+
+.cam-flip-btn {
+  background: #8ec2f5;
+  border: 2.5px solid #5c301c;
+  color: #5c301c;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.1rem;
+  box-shadow: 2px 2px 0px #5c301c;
+}
+
+.cam-flip-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+/* Styling Foto Galeri */
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 5px;
+}
+
+.photo-card {
+  width: 100%;
+  height: 110px;
+  border: 2.5px solid #5c301c;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 3px 3px 0px #5c301c;
+  background: #fff;
+}
+
+.photo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.no-photo-msg {
+  grid-column: span 2;
+  text-align: center;
+  color: #8c573f;
+  font-size: 0.8rem;
+  font-weight: bold;
+  margin-top: 30px;
+}
+
+/* STYLING KARTU FOTO & TOMBOL SAVE */
+.photo-card {
+  position: relative;
+  width: 100%;
+  height: 140px; /* Diperbesar dikit biar muat tombol */
+  border: 2.5px solid #5c301c;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 3px 3px 0px #5c301c;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+.photo-card img {
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+}
+
+.photo-actions {
+  height: 40px;
+  background: #fde8dd;
+  border-top: 2px solid #5c301c;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 8px;
+}
+
+.btn-save-photo {
+  background: #8ec2f5;
+  border: 1.5px solid #5c301c;
+  color: #5c301c;
+  padding: 2px 10px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: bold;
+  text-decoration: none;
+  box-shadow: 1px 1px 0px #5c301c;
+  display: inline-block;
+}
+
+.btn-save-photo:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.btn-delete-photo {
+  background: #f8a096;
+  border: 1.5px solid #5c301c;
+  color: #5c301c;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  cursor: pointer;
+  box-shadow: 1px 1px 0px #5c301c;
+}
+
+.btn-delete-photo:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+/* ==========================================
+   SPOTIFY REAL DARK MODE STYLES
+   ========================================== */
+.spotify-real-screen {
+  background: linear-gradient(180deg, #122116 0%, #121212 35%) !important;
+  color: #ffffff !important;
+  padding: 12px !important;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.spotify-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.spotify-back-btn {
+  background: rgba(0, 0, 0, 0.6);
+  border: none;
+  color: #fff;
+  font-size: 1.8rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.spotify-profile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+.spotify-profile img {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+
+/* Pills Button Filter */
+.spotify-pills {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.spotify-pill {
+  background: #282828;
+  color: #ffffff;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.spotify-pill.active {
+  background: #1DB954; /* Spotify Green */
+  color: #000000;
+}
+
+/* Metadata Playlist */
+.playlist-meta {
+  margin-bottom: 12px;
+}
+
+.playlist-meta h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.playlist-subtitle {
+  margin: 4px 0 0 0;
+  font-size: 0.75rem;
+  color: #b3b3b3;
+}
+
+/* Song List Container */
+.spotify-song-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 60px; /* Jarak untuk player bar */
+}
+
+/* Spotify Item Row */
+.spotify-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+
+.spotify-item:active {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.item-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.item-cover {
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.item-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.item-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.item-title.playing {
+  color: #1DB954; /* Warna hijau pas diputar */
+}
+
+.item-artist {
+  font-size: 0.75rem;
+  color: #b3b3b3;
+}
+
+.item-play-btn {
+  background: transparent;
+  border: none;
+  color: #b3b3b3;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+/* Mini Player Bottom Bar — proporsi dibikin mendekati Spotify asli:
+   thin progress line di tepi atas + 1 baris (cover, info, kontrol) */
+.spotify-now-playing {
+  position: absolute;
+  bottom: 55px; /* Biar nggak ketutup navigasi android */
+  left: 8px;
+  right: 8px;
+  background: #2a2a2a;
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.55);
+  z-index: 99;
+  overflow: hidden; /* biar progress-line yang nempel di tepi atas gak nonjol keluar sudut radius */
+}
+
+.hidden-player {
+  display: none !important;
+}
+
+/* Garis progress tipis nempel di tepi paling atas bar, draggable,
+   dibikin transparan sebagai track lalu dikasih warna hijau sebagai fill */
+.np-progress-line {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 3px;
+  margin: 0;
+  background: #4d4d4d;
+  outline: none;
+  cursor: pointer;
+}
+
+.np-progress-line::-webkit-slider-runnable-track {
+  height: 3px;
+  background: linear-gradient(to right, #1DB954 var(--progress, 0%), #4d4d4d var(--progress, 0%));
+}
+
+.np-progress-line::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 8px;
+  height: 8px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: #ffffff;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.np-progress-line:active::-webkit-slider-thumb,
+.np-progress-line:hover::-webkit-slider-thumb { opacity: 1; }
+
+.np-progress-line::-moz-range-track { height: 3px; background: #4d4d4d; }
+.np-progress-line::-moz-range-progress { height: 3px; background: #1DB954; }
+.np-progress-line::-moz-range-thumb {
+  width: 8px; height: 8px; border-radius: 50%; background: #fff; border: none; opacity: 0;
+}
+
+.np-main-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px 7px 8px;
+  min-width: 0; /* biar .np-info bisa truncate dengan benar di flexbox */
+}
+
+.np-cover {
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.np-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.np-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #ffffff;
+  line-height: 1.3;
+}
+
+.np-artist {
+  font-size: 0.68rem;
+  color: #b3b3b3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+/* Group Tombol Kontrol Musik */
+.np-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.np-btn-sub {
+  background: transparent;
+  border: none;
+  color: #e8e8e8;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s;
+}
+
+.np-btn-sub:active {
+  color: #1DB954;
+}
+
+.np-stop-btn {
+  font-size: 0.65rem;
+  color: #888;
+  margin-left: 2px;
+}
+
+.np-stop-btn:active {
+  color: #ff5555; /* Efek merah pas tombol stop ditekan */
+}
+
+.np-play-btn {
+  background: #ffffff;
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #000;
+  font-size: 0.7rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: 0 2px;
+}
+
+.np-play-btn:active {
+  transform: scale(0.95);
+}
+
+/* ================= INSTAGRAM REAL LAYOUT ================= */
+.ig-screen {
+  background-color: #ffffff;
+  color: #000000;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  
+  /* Tambahkan margin/padding bawah ini agar terangkat dari tombol Android */
+  padding-bottom: 45px; 
+}
+
+/* HEADER ATAS */
+.ig-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid #dbdbdb;
+  background: #ffffff;
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+.ig-logo {
+  font-family: 'Style Script', 'Courier Prime', cursive, sans-serif;
+  font-size: 24px;
+  font-weight: bold;
+  margin: 0;
+  letter-spacing: -0.5px;
+}
+
+.ig-header-icons {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+
+.ig-header-icons svg {
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+}
+
+/* AREA SCROLL (STORIES + POSTS) */
+.ig-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  padding-bottom: 20px;
+}
+
+.ig-content::-webkit-scrollbar {
+  display: none;
+}
+
+/* STORY BAR CONTAINER */
+.ig-stories-bar {
+  display: flex;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #efefef;
+  overflow-x: auto;
+  white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
+.ig-stories-bar::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
+}
+
+.story-top-wrapper {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  width: 100%;
+  z-index: 10;
+  background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 100%);
+  padding-bottom: 20px;
+}
+
+.story-progress-container {
+  width: 92%;
+  height: 2px;
+  background-color: rgba(255, 255, 255, 0.35);
+  margin: 0 auto;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.story-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px 0 16px;
+  color: #ffffff;
+}
+
+.story-user-detail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.story-user-detail img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+#storyUsername {
+  font-weight: 600;
+  font-size: 13px;
+  color: #ffffff;
+}
+
+.story-time-ago {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.story-close-btn {
+  font-size: 22px;
+  cursor: pointer;
+  color: #ffffff;
+}
+
+.story-modal-content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #000;
+  overflow: hidden;
+}
+
+#storyImage, #storyVideo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.story-bottom-bar {
+  position: absolute;
+  bottom: 25px;
+  left: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 16px 0 16px;
+  box-sizing: border-box;
+  z-index: 10;
+  background: linear-gradient(0deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 100%);
+}
+
+.story-input-box {
+  flex: 1;
+}
+
+.story-input-box input {
+  width: 100%;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 25px;
+  padding: 8px 16px;
+  color: #ffffff;
+  font-size: 13px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.story-input-box input::placeholder {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.story-icon-svg {
+  width: 24px;
+  height: 24px;
+  stroke: #ffffff;
+  fill: none;
+  stroke-width: 2;
+  cursor: pointer;
+}
+
+/* ITEM TIAP STORY */
+.story-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 11px;
+  flex-shrink: 0; 
+  width: 62px;
+  cursor: pointer;
+}
+
+/* MODAL POP-UP STORY FIX */
+.story-modal {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #000000;
+  z-index: 99999;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+
+  /* RAHASIA AGAR TIDAK BOCOR & GAK MERUSAK LOCKSCREEN */
+  border-radius: 30px; 
+  clip-path: inset(0 round 30px); /* Kunci potong sudut secara presisi */
+  overflow: hidden !important;
+}
+
+.story-ring {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  padding: 2px;
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.active-story {
+  background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+}
+
+.my-story {
+  background: #e0e0e0;
+}
+
+.story-ring img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  object-fit: cover;
+  background-color: #ffffff;
+}
+
+.story-item small {
+  margin-top: 4px;
+  font-size: 10px;
+  text-align: center;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+
+.add-story-btn {
+  position: absolute;
+  bottom: 0px;
+  right: 0px;
+  background: #0095f6;
+  color: #ffffff;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: bold;
+  border: 2px solid #ffffff;
+}
+
+/* POST STYLING */
+.ig-post {
+  margin-bottom: 10px;
+  background: #ffffff;
+}
+
+.post-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+}
+
+.post-user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.post-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.post-username {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.post-more {
+  font-weight: bold;
+  cursor: pointer;
+  letter-spacing: 1px;
+}
+
+.post-image img {
+  width: 100%;
+  height: auto;
+  max-height: none; /* Lepas batasan tinggi 400px */
+  display: block;
+  object-fit: contain;
+}
+
+/* ACTIONS (LIKE, COMMENT, SHARE) */
+.post-actions {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 12px 6px;
+}
+
+.left-actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.post-action-svg {
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+  fill: none;
+  stroke: #262626;
+  stroke-width: 2;
+  transition: transform 0.1s ease;
+}
+
+.post-action-svg:active {
+  transform: scale(1.2);
+}
+
+.post-action-svg.liked {
+  fill: #ed4956;
+  stroke: #ed4956;
+}
+
+/* POST CAPTION & DETAILS */
+.post-details {
+  padding: 0 12px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.likes-count {
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.post-caption {
+  margin: 0 0 4px 0;
+  word-break: break-word;
+}
+
+.post-caption b {
+  font-weight: 600;
+  margin-right: 5px;
+}
+
+.comments-link {
+  color: #8e8e8e;
+  margin: 4px 0 2px 0;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.post-time {
+  color: #8e8e8e;
+  font-size: 10px;
+  text-transform: uppercase;
+  margin: 2px 0 0 0;
+}
+
+/* NAVIGASI BAWAH INSTAGRAM */
+.ig-bottom-nav {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  height: 48px;
+  border-top: 1px solid #dbdbdb;
+  background: #ffffff;
+  width: 100%;
+  z-index: 20;
+  flex-shrink: 0;
+  position: relative; /* Gunakan relative agar ikut alur flexbox */
+}
+
+.ig-nav-svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #000000;
+  stroke-width: 2;
+  cursor: pointer;
+}
+
+.ig-nav-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #dbdbdb;
+  cursor: pointer;
+}
+
+/* CONTAINER SCREEN WHATSAPP */
+.wa-screen {
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden; /* Mencegah elemen keluar dari frame */
+  padding-bottom: 40px; /* Bikin ruang khusus di bawah untuk Nav Bar Android */
+}
+
+/* HEADER */
+.wa-header {
+  background-color: #ffffff;
+  color: #111b21;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px 8px 16px;
+  flex-shrink: 0;
+}
+
+.wa-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #25d366;
+  letter-spacing: -0.5px;
+}
+
+.wa-header-icons {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  color: #111b21;
+}
+
+.wa-more {
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* SEARCH BAR */
+.wa-search-bar {
+  background-color: #f0f2f5;
+  margin: 4px 16px 8px 16px;
+  padding: 8px 14px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #667781;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+/* CHAT LIST & ITEM */
+.wa-chat-list {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 10px;
+}
+
+.wa-chat-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 16px;
+  gap: 12px;
+}
+
+.wa-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.wa-chat-info {
+  flex: 1;
+  border-bottom: 1px solid #f0f2f5;
+  padding-bottom: 8px;
+}
+
+.wa-chat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.wa-name {
+  font-weight: 600;
+  color: #111b21;
+  font-size: 15px;
+}
+
+.wa-time-pin {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wa-time {
+  font-size: 11px;
+  color: #667781;
+}
+
+.pin-icon {
+  transform: rotate(30deg);
+}
+
+.wa-msg {
+  font-size: 13px;
+  color: #667781;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 190px;
+  margin-top: 2px;
+}
+
+.wa-badge {
+  background-color: #25d366;
+  color: white;
+  font-size: 11px;
+  font-weight: bold;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* FAB (TOMBOL PLUS HIJAU) */
+.wa-fab {
+  position: absolute;
+  bottom: 95px; /* Posisinya dinaikkan tepat di atas Bottom Nav WA */
+  right: 16px;
+  background-color: #25d366;
+  color: #ffffff;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  z-index: 5;
+}
+
+/* BOTTOM NAVIGATION WA */
+.wa-bottom-nav {
+  display: flex;
+  justify-content: space-around;
+  background-color: #ffffff;
+  border-top: 1px solid #e9edef;
+  padding: 8px 0 6px 0;
+  flex-shrink: 0;
+}
+
+.wa-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: #54656f;
+  font-size: 11px;
+}
+
+.wa-nav-item svg {
+  width: 20px;
+  height: 20px;
+}
+
+.wa-nav-item.active {
+  color: #0b8457;
+  font-weight: 700;
+}
+
+
+/* ==========================================
+   SPOTIFY SEEKBAR REAL (NEXT, PREV, PLAY FUNGSI RIIL)
+   ========================================== */
+.np-top-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.np-seek-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  padding-top: 2px;
+}
+
+.np-time-label {
+  font-size: 0.6rem;
+  color: #b3b3b3;
+  min-width: 28px;
+  text-align: center;
+}
+
+.np-seekbar {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 2px;
+  background: #4d4d4d;
+  outline: none;
+  cursor: pointer;
+}
+
+.np-seekbar::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #1DB954;
+  cursor: pointer;
+}
+
+.np-seekbar::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #1DB954;
+  border: none;
+  cursor: pointer;
+}
+
+/* ==========================================
+   INSTAGRAM: DM, CHAT ROOM, & PROFIL
+   ========================================== */
+.ig-dm-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.ig-dm-item img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.ig-dm-info { display: flex; flex-direction: column; }
+.ig-dm-name { font-weight: 600; font-size: 13px; }
+.ig-dm-preview { font-size: 12px; color: #8e8e8e; margin-top: 2px; }
+
+.ig-dm-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ig-dm-bubble {
+  max-width: 75%;
+  padding: 8px 12px;
+  border-radius: 18px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.ig-dm-bubble.them {
+  background: #efefef;
+  color: #000;
+  align-self: flex-start;
+}
+
+.ig-dm-bubble.me {
+  background: linear-gradient(45deg, #833ab4, #fd1d1d, #fcb045);
+  color: #fff;
+  align-self: flex-end;
+}
+
+.ig-dm-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px 55px 14px;
+  border-top: 1px solid #dbdbdb;
+}
+
+.ig-dm-input-bar input {
+  flex: 1;
+  border: 1px solid #dbdbdb;
+  border-radius: 20px;
+  padding: 8px 14px;
+  font-size: 13px;
+  outline: none;
+}
+
+.ig-dm-input-bar button {
+  background: none;
+  border: none;
+  color: #0095f6;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.ig-profile-top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+}
+
+.ig-profile-avatar {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.ig-profile-stats {
+  flex: 1;
+  display: flex;
+  justify-content: space-around;
+}
+
+.ig-stat { display: flex; flex-direction: column; align-items: center; font-size: 13px; }
+.ig-stat strong { font-size: 15px; }
+
+.ig-profile-bio { padding: 0 16px 10px; font-size: 13px; line-height: 1.4; }
+
+.ig-profile-actions {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 14px;
+}
+
+.ig-profile-btn {
+  flex: 1;
+  background: #efefef;
+  border: none;
+  border-radius: 8px;
+  padding: 7px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ig-profile-btn.secondary { background: #0095f6; color: #fff; }
+
+.ig-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+
+.ig-profile-grid-item img { width: 100%; height: 100px; object-fit: cover; display: block; }
+
+/* ==========================================
+   WHATSAPP: TAB STATUS / PANGGILAN & CHAT ROOM
+   ========================================== */
+.wa-status-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111b21;
+  padding: 10px 16px 4px;
+}
+
+.wa-status-ring {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(45deg, #25d366, #128c7e);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.wa-status-ring img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #fff;
+}
+
+.wa-status-ring.my-status-ring { background: #ccc; }
+
+.wa-status-add {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  background: #25d366;
+  color: #fff;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  border: 2px solid #fff;
+}
+
+.wa-call-incoming { color: #25d366 !important; }
+.wa-call-outgoing { color: #667781 !important; }
+
+/* CHAT ROOM WA */
+.wa-chatroom-screen { padding: 0 !important; background: #e5ddd5; }
+
+.wa-room-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #ffffff;
+  border-bottom: 1px solid #e9edef;
+  flex-shrink: 0;
+}
+
+.wa-room-info { display: flex; flex-direction: column; }
+.wa-room-status { font-size: 11px; color: #667781; }
+
+.wa-room-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wa-bubble {
+  max-width: 75%;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.35;
+  box-shadow: 0 1px 1px rgba(0,0,0,0.1);
+}
+
+.wa-bubble.them { background: #ffffff; align-self: flex-start; border-top-left-radius: 2px; }
+.wa-bubble.me { background: #d9fdd3; align-self: flex-end; border-top-right-radius: 2px; }
+
+.wa-room-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 50px 10px;
+  background: #f0f2f5;
+  flex-shrink: 0;
+}
+
+.wa-room-input-bar input {
+  flex: 1;
+  border: none;
+  border-radius: 20px;
+  padding: 9px 14px;
+  font-size: 13px;
+  outline: none;
+}
+
+.wa-room-input-bar button {
+  background: #25d366;
+  border: none;
+  color: #fff;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+/* ==========================================
+   TIKTOK DARK MODE
+   ========================================== */
+.tiktok-screen {
+  background: #000000 !important;
+  color: #fff;
+  position: relative;
+  height: 100%;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.tiktok-feed {
+  height: 100%;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+}
+
+.tiktok-video-card {
+  height: 100%;
+  width: 100%;
+  scroll-snap-align: start;
+  position: relative;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  cursor: pointer;
+}
+
+.tiktok-video-overlay {
+  background: linear-gradient(0deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0) 45%);
+  padding: 14px 85px 110px 16px;
+  box-sizing: border-box;
+}
+
+.tiktok-video-user { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+.tiktok-video-caption { font-size: 12.5px; line-height: 1.5; }
+
+.tiktok-side-actions {
+  position: absolute;
+  right: 12px;
+  bottom: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  z-index: 6;
+}
+
+.tiktok-side-actions .tiktok-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tiktok-side-actions svg { width: 28px; height: 28px; transition: transform 0.15s; }
+.tiktok-side-actions svg.liked { fill: #fe2c55; stroke: #fe2c55; transform: scale(1.15); }
+
+.tiktok-top-tabs {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  z-index: 5;
+}
+
+.tiktok-tab { font-size: 13.5px; font-weight: 600; opacity: 0.6; cursor: pointer; padding: 4px 2px; }
+.tiktok-tab.active { opacity: 1; border-bottom: 2px solid #fff; padding-bottom: 6px; }
+
+.tiktok-bottom-nav {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 10px 14px 48px 14px;
+  box-sizing: border-box;
+  background: linear-gradient(0deg, rgba(0,0,0,0.9) 25%, rgba(0,0,0,0) 100%);
+  z-index: 6;
+}
+
+.tiktok-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 9.5px;
+  color: #a8a8a8;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  padding: 2px 0;
+  cursor: pointer;
+}
+
+.tiktok-nav-item svg { flex-shrink: 0; }
+
+.tiktok-nav-item.active { color: #ffffff; }
+
+.tiktok-nav-add {
+  background: #fff;
+  color: #000;
+  width: 42px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  position: relative;
+  flex-shrink: 0;
+  margin: 0 6px;
+}
+
+.tiktok-nav-add::before, .tiktok-nav-add::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 6px;
+  border-radius: 8px;
+  z-index: -1;
+}
+.tiktok-nav-add::before { left: -4px; background: #25f4ee; }
+.tiktok-nav-add::after { right: -4px; background: #fe2c55; }
+
+/* TIKTOK DM / PROFILE SCREEN */
+.tiktok-dm-screen {
+  background: #000 !important;
+  color: #fff;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.tiktok-dm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid #2a2a2a;
+  flex-shrink: 0;
+}
+
+.tiktok-dm-title { font-weight: 700; font-size: 15px; }
+.tiktok-dm-header .back-btn { background: #2a2a2a; color: #fff; border-color: #2a2a2a; }
+
+.tiktok-dm-list { flex: 1; overflow-y: auto; }
+
+.tiktok-dm-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.tiktok-dm-item img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; }
+.tiktok-dm-info { display: flex; flex-direction: column; flex: 1; }
+.tiktok-dm-name { font-weight: 600; font-size: 13px; }
+.tiktok-dm-preview { font-size: 11.5px; color: #a8a8a8; margin-top: 2px; }
+.tiktok-dm-streak { font-size: 12px; white-space: nowrap; }
+
+.tiktok-dm-chat-title { display: flex; flex-direction: column; align-items: center; font-size: 13px; font-weight: 700; }
+.tiktok-streak-badge { font-size: 11px; color: #fe9900; font-weight: 600; margin-top: 2px; }
+
+.tiktok-dm-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tiktok-dm-bubble {
+  max-width: 75%;
+  padding: 8px 12px;
+  border-radius: 16px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.tiktok-dm-bubble.them { background: #2a2a2a; align-self: flex-start; }
+.tiktok-dm-bubble.me { background: #fe2c55; align-self: flex-end; }
+
+.tiktok-dm-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px 50px 14px;
+  border-top: 1px solid #2a2a2a;
+  flex-shrink: 0;
+}
+
+.tiktok-dm-input-bar input {
+  flex: 1;
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-radius: 20px;
+  padding: 8px 14px;
+  font-size: 13px;
+  outline: none;
+  color: #fff;
+}
+
+.tiktok-dm-input-bar button {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.tiktok-profile-body { display: flex; flex-direction: column; align-items: center; padding: 20px 14px; text-align: center; }
+.tiktok-profile-avatar { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; }
+.tiktok-profile-name { font-weight: 700; margin-top: 8px; font-size: 14px; }
+.tiktok-profile-stats { display: flex; gap: 22px; margin-top: 14px; }
+.tiktok-stat { display: flex; flex-direction: column; align-items: center; font-size: 13px; }
+.tiktok-stat strong { font-size: 16px; }
+.tiktok-profile-bio { font-size: 12.5px; color: #a8a8a8; margin-top: 12px; }
+
+.tiktok-profile-tabs {
+  display: flex;
+  gap: 30px;
+  margin-top: 18px;
+  border-bottom: 1px solid #2a2a2a;
+  width: 100%;
+  justify-content: center;
+}
+
+.tiktok-ptab { font-size: 13px; opacity: 0.5; padding-bottom: 8px; cursor: pointer; }
+.tiktok-ptab.active { opacity: 1; border-bottom: 1.5px solid #fff; }
+
+.tiktok-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.tiktok-profile-grid-item { aspect-ratio: 3/4; background-size: cover; background-position: center; border-radius: 2px; }
+
+/* ==========================================
+   GOOGLE SEARCH (RIWAYAT & SERP)
+   ========================================== */
+.google-screen {
+  background: #ffffff !important;
+  color: #202124;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.google-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #ebebeb;
+  flex-shrink: 0;
+}
+
+.google-header .back-btn {
+  background: #f1f3f4;
+  border: none;
+  color: #5f6368;
+  flex-shrink: 0;
+}
+
+.google-searchbar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f1f3f4;
+  border-radius: 20px;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  color: #5f6368;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.google-history-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #5f6368;
+  padding: 14px 16px 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.google-history-list { flex: 1; overflow-y: auto; padding-bottom: 50px; }
+
+.google-history-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
+  cursor: pointer;
+}
+
+.google-history-item svg { flex-shrink: 0; }
+
+.google-history-text {
+  font-size: 13.5px;
+  color: #202124;
+}
+
+/* SERP (Search Engine Result Page) */
+.google-serp-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px 55px;
+}
+
+.google-serp-answer {
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #202124;
+  margin-bottom: 16px;
+}
+
+.google-serp-answer strong { color: #1a73e8; }
+
+.google-serp-images {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+}
+
+.google-serp-images img {
+  width: 90px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.google-serp-result { margin-bottom: 16px; }
+.google-serp-url { font-size: 11px; color: #202124; opacity: 0.7; }
+.google-serp-title { font-size: 15px; color: #1a0dab; margin: 2px 0 3px; }
+.google-serp-desc { font-size: 12.5px; color: #4d5156; line-height: 1.45; }
+
+.google-related-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #202124;
+  margin-bottom: 8px;
+}
+
+.google-related-list { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.google-related-chip {
+  background: #f1f3f4;
+  border-radius: 20px;
+  padding: 7px 14px;
+  font-size: 12px;
+  color: #202124;
+  cursor: pointer;
+}
