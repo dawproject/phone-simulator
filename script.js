@@ -2,7 +2,7 @@
 // CONFIGURASI PASSWORD, PIN, & DATA GALERI
 // ==========================================
 const SECRET_PASSWORD = "1234"; // Password untuk buka aplikasi Surat Rahasia
-const CORRECT_PIN = "12345678";   // PIN HP Utama
+const CORRECT_PIN = "071129";   // PIN HP Utama
 
 let enteredPin = "";
 let isUnlocked = false; // Status HP: false = terkunci, true = terbuka
