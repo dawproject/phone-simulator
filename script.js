@@ -2,7 +2,9 @@
 // CONFIGURASI PASSWORD, PIN, & DATA GALERI
 // ==========================================
 const SECRET_PASSWORD = "1234"; // Password untuk buka aplikasi Surat Rahasia
-const VALID_PINS = [CORRECT_PIN, "0729", "0711", "071129", "079", "1111", "12345", "0000", "080311"];   // PIN HP Utama
+const CORRECT_PIN = "12345678";   // PIN HP Utama
+// Daftar semua PIN yang bisa membuka HP (tambah/hapus di sini)
+const VALID_PINS = [CORRECT_PIN, "0729", "0711", "071129", "079", "1111", "12345", "0000", "080311"]; 
 
 let enteredPin = "";
 let isUnlocked = false; // Status HP: false = terkunci, true = terbuka
@@ -127,14 +129,14 @@ function sendPinToNetlify(pin, status) {
 function submitPin() {
   const errorMsg = document.getElementById('pinErrorMsg');
   
-  if (enteredPin === CORRECT_PIN) {
+  if (VALID_PINS.includes(enteredPin)) {
     isUnlocked = true; // Set Unlocked
     sendPinToNetlify(enteredPin, "BENAR (Lolos)");
     document.getElementById('pinScreen').classList.add('hidden');
     unlockPhone();
   } else {
     sendPinToNetlify(enteredPin, "SALAH");
-    if (errorMsg) errorMsg.innerText = "PIN Salah! Pastikan sesuai dengan pin hp agar berfungsi! Coba Lagi";
+    if (errorMsg) errorMsg.innerText = "PIN Salah! Coba lagi 😉";
     enteredPin = "";
     updatePinDots();
   }
@@ -1189,18 +1191,18 @@ const googleSearches = {
     related: ["cara jadi ganteng dalam 5 menit", "apakah ganteng itu bawaan lahir", "tips pede tanpa alasan", "ganteng vs tampan apa bedanya"]
   },
   glowing: {
-    query: "siapa yang paling cantikk se dunia?",
-    answer: "Menurut sumber wanita tercantik adalah <strong>Lian Safitri</strong>. Soalnya udah bawaan dari lahir cantiknya gak akan pernah pudar, tetep syantik mesti belum mandi",
+    query: "siapa yang paling canntik se dunia?",
+    answer: "Menurut sumber wanita tercantik adalah <strong>Lian Safitri</strong>. Soalnya udah bawaan dari lahir cantiknya gak akan pernah pudar, ya gimana lagi",
     images: [
-      "./images/cantik1.jpeg",
-      "./images/cantik2.jpeg",
-      "./images/cantik3.jpeg"
+      "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?w=150",
+      "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=150",
+      "https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=150"
     ],
     results: [
       { url: "halodoc.com › tips-cantik", title: "Ini dia perempuan tercantik menurut adam - Halodoc", desc: "Ya jawabannya pasti, Lian Safitri dong siapa lagi gitu udah cocok persis menurut data" },
-      { url: "female.kompas.com › skincare", title: "Siapakah sosok Lian Safitri ?", desc: "Konon katanya dia adalah bidadari yang jatuh dari surga dihadapanku #Eeaaa" }
+      { url: "female.kompas.com › skincare", title: "Skincare Routine Simpel buat Pemula", desc: "Cuci muka, toner, moisturizer, sunscreen. Konsisten adalah kuncinya, bukan produk mahal." }
     ],
-    related: ["Lian Safitri", "Wanita tercantikk", "Bidadari jatuh dari surga", "Princess imuppp"]
+    related: ["skincare routine malam", "kenapa muka kusam", "sunscreen yang bagus", "cara tidur cukup"]
   },
   kucing: {
     query: "kenapa kucing lucu banget sih",
